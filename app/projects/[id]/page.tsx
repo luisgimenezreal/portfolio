@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ExternalLink, Github, Calendar, Tag, FileCode } from 'lucide-react';
 import Link from 'next/link';
 import { projects } from '@/data/projects';
+import { jupyterNotebooks } from '@/data/jupyter-notebooks';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SQLViewer from '@/components/SQLViewer';
@@ -113,7 +114,24 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
                     <span>Ver proyecto</span>
                   </a>
                 )}
-                {project.notebookId && (
+                {project.notebookIds && project.notebookIds.length > 0 && (
+                  <div className="flex flex-col space-y-2">
+                    {project.notebookIds.map((notebookId) => {
+                      const notebook = jupyterNotebooks.find((nb) => nb.id === notebookId);
+                      return notebook ? (
+                        <Link
+                          key={notebookId}
+                          href={`/notebooks/${notebookId}`}
+                          className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
+                        >
+                          <FileCode size={18} />
+                          <span>{notebook.title}</span>
+                        </Link>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+                {project.notebookId && !project.notebookIds && (
                   <Link
                     href={`/notebooks/${project.notebookId}`}
                     className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"

@@ -42,6 +42,9 @@ export default function NotebookPage({ params }: { params: Promise<{ id: string 
     // Mapear IDs a paths locales
     const pathMap: Record<string, string> = {
       'mejor-modelo': '/notebooks/mejor-modelo.ipynb',
+      'ejercicio-1-2': '/notebooks/ejercicio-1-2.ipynb',
+      'ejercicio-3': '/notebooks/ejercicio-3.ipynb',
+      'practica-mineria': '/notebooks/practica-mineria.ipynb',
     };
     return pathMap[id] || `/notebooks/${id}.ipynb`;
   };

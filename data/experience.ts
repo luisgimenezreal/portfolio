@@ -20,8 +20,9 @@ export const experiences: Experience[] = [
     company: 'Ayuntamiento de Binissalem',
     position: 'Técnico-Económico en el Departamento de Servicios Económicos',
     location: 'Binissalem, España',
-    startDate: '2025-12',
-    current: true,
+    startDate: '2024-12',
+    endDate: '2025-11',
+    current: false,
     description: [
       'Seguimiento de normativas fiscales y presupuestarias',
       'Análisis económico para la toma de decisiones',

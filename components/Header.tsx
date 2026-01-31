@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,8 +17,10 @@ const navItems = [
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isHomePage = pathname === '/';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,9 +32,16 @@ export default function Header() {
 
   const handleNavClick = (href: string) => {
     setIsMobileMenuOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    
+    if (isHomePage) {
+      // Si estamos en la página principal, hacer scroll suave
+      const element = document.querySelector(href);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      // Si estamos en otra página, navegar a la principal con el ancla
+      window.location.href = `/${href}`;
     }
   };
 
@@ -48,10 +58,12 @@ export default function Header() {
       <nav className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           <Link
-            href="#home"
+            href="/"
             onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('#home');
+              if (isHomePage) {
+                e.preventDefault();
+                handleNavClick('#home');
+              }
             }}
             className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
           >
@@ -63,10 +75,12 @@ export default function Header() {
             {navItems.map((item) => (
               <Link
                 key={item.name}
-                href={item.href}
+                href={isHomePage ? item.href : `/${item.href}`}
                 onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.href);
+                  if (isHomePage) {
+                    e.preventDefault();
+                    handleNavClick(item.href);
+                  }
                 }}
                 className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium"
               >
@@ -98,10 +112,12 @@ export default function Header() {
                 {navItems.map((item) => (
                   <Link
                     key={item.name}
-                    href={item.href}
+                    href={isHomePage ? item.href : `/${item.href}`}
                     onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(item.href);
+                      if (isHomePage) {
+                        e.preventDefault();
+                        handleNavClick(item.href);
+                      }
                     }}
                     className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium py-2"
                   >

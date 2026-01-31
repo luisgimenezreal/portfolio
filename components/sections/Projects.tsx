@@ -45,10 +45,10 @@ export default function Projects() {
                   transition={{ duration: 0.6, delay: index * 0.2 }}
                   className="bg-white dark:bg-gray-900 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-all cursor-pointer group"
                 >
-                  {(project.notebookId || project.sqlFileUrl) ? (
+                  {(project.notebookId || project.notebookIds || project.sqlFileUrl) ? (
                     <div className="p-6">
                       <Link 
-                        href={project.notebookId ? `/notebooks/${project.notebookId}` : `/projects/${project.id}`} 
+                        href={project.notebookIds ? `/notebooks/${project.notebookIds[0]}` : project.notebookId ? `/notebooks/${project.notebookId}` : `/projects/${project.id}`} 
                         className="block"
                       >
                         <div className="flex items-start justify-between mb-4">
@@ -78,7 +78,12 @@ export default function Projects() {
                           ))}
                         </div>
                         <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 font-semibold group-hover:text-blue-800 dark:group-hover:text-blue-300 transition-colors mb-4">
-                          {project.notebookId ? (
+                          {project.notebookIds ? (
+                            <>
+                              <BookOpen size={20} />
+                              <span>Ver Notebooks Interactivos ({project.notebookIds.length})</span>
+                            </>
+                          ) : project.notebookId ? (
                             <>
                               <BookOpen size={20} />
                               <span>Ver Notebook Interactivo</span>
@@ -189,11 +194,11 @@ export default function Projects() {
                     project.notebookId ? 'cursor-pointer group' : ''
                   }`}
                 >
-                  {(project.notebookId || project.sqlFileUrl) ? (
+                  {(project.notebookId || project.notebookIds || project.sqlFileUrl) ? (
                     <>
                       <Link 
-                        href={project.notebookId ? `/notebooks/${project.notebookId}` : `/projects/${project.id}`} 
-                        className="block"
+                        href={project.notebookIds ? `/notebooks/${project.notebookIds[0]}` : project.notebookId ? `/notebooks/${project.notebookId}` : `/projects/${project.id}`} 
+                        className="block group"
                       >
                         <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                           {project.title}
@@ -212,7 +217,12 @@ export default function Projects() {
                           ))}
                         </div>
                         <div className="flex items-center space-x-2 text-blue-600 dark:text-blue-400 font-medium text-sm group-hover:text-blue-800 dark:group-hover:text-blue-300 transition-colors">
-                          {project.notebookId ? (
+                          {project.notebookIds ? (
+                            <>
+                              <BookOpen size={16} />
+                              <span>Ver Notebooks ({project.notebookIds.length})</span>
+                            </>
+                          ) : project.notebookId ? (
                             <>
                               <BookOpen size={16} />
                               <span>Ver Notebook Interactivo</span>

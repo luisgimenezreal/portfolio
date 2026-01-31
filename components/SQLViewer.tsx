@@ -174,8 +174,40 @@ export default function SQLViewer({ sqlFileUrl, title }: SQLViewerProps) {
     );
   }
 
-  // Dividir el SQL en secciones por comentarios
+  // Dividir el SQL en secciones por comentarios y procesar
   const sections = sqlContent.split(/(--\s+[^\n]+)/).filter(Boolean);
+  
+  // Procesar secciones para asociar ejercicios con queries
+  const processedSections: Array<{
+    type: 'comment' | 'query';
+    content: string;
+    exerciseNum: string | null;
+  }> = [];
+
+  let currentExercise: string | null = null;
+  
+  sections.forEach((section) => {
+    const isComment = section.trim().startsWith('--');
+    if (isComment) {
+      const exerciseNum = getExerciseNumber(section);
+      if (exerciseNum) {
+        currentExercise = exerciseNum;
+      }
+      processedSections.push({
+        type: 'comment',
+        content: section,
+        exerciseNum: exerciseNum,
+      });
+    } else {
+      processedSections.push({
+        type: 'query',
+        content: section,
+        exerciseNum: currentExercise,
+      });
+      // Resetear después de procesar la query
+      currentExercise = null;
+    }
+  });
 
   return (
     <div className="space-y-6">
@@ -203,32 +235,29 @@ export default function SQLViewer({ sqlFileUrl, title }: SQLViewerProps) {
       </div>
 
       <div className="space-y-6">
-        {sections.map((section, index) => {
-          const isComment = section.trim().startsWith('--');
-          const nextSection = sections[index + 1];
-          const exerciseNum = isComment ? getExerciseNumber(section) : null;
-          const result = exerciseNum ? exerciseResults[exerciseNum] : null;
-          const hasQuery = nextSection && !nextSection.trim().startsWith('--');
+        {processedSections.map((section, index) => {
+          const result = section.exerciseNum ? exerciseResults[section.exerciseNum] : null;
           
-          if (isComment) {
+          if (section.type === 'comment') {
             return (
-              <div key={index} className="space-y-4">
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-600 p-4 rounded"
-                >
-                  <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-300 mb-2">
-                    {section.replace('--', '').trim()}
-                  </h3>
-                </motion.div>
-              </div>
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.1 }}
+                className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-600 p-4 rounded"
+              >
+                <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-300">
+                  {section.content.replace('--', '').trim()}
+                </h3>
+              </motion.div>
             );
           }
 
+          // Es una query
           return (
             <div key={index} className="space-y-4">
+              {/* Query SQL */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -236,41 +265,34 @@ export default function SQLViewer({ sqlFileUrl, title }: SQLViewerProps) {
                 className="bg-gray-900 rounded-lg overflow-hidden"
               >
                 <pre className="p-4 overflow-x-auto text-sm">
-                  <code className="text-gray-100 font-mono">{section.trim()}</code>
+                  <code className="text-gray-100 font-mono">{section.content.trim()}</code>
                 </pre>
               </motion.div>
 
-              {/* Mostrar resultados si existe para este ejercicio */}
+              {/* Tabla de resultados justo después de la query */}
               {result && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: (index * 0.1) + 0.2 }}
+                  transition={{ duration: 0.3, delay: (index * 0.1) + 0.15 }}
                   className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 border border-gray-200 dark:border-gray-700"
                 >
-                  <div className="flex items-center space-x-2 mb-3">
-                    <Table2 className="text-green-600 dark:text-green-400" size={18} />
-                    <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                      Resultados del Ejercicio {result.exercise}:
-                    </h4>
-                  </div>
-                  
                   <div className="overflow-x-auto mb-3">
-                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
                       <thead className="bg-gray-50 dark:bg-gray-700">
                         <tr>
                           {result.columns.map((column, colIndex) => (
                             <th
                               key={colIndex}
-                              className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                              className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-600"
                             >
-                              {column.replace('_', ' ')}
+                              {column.replace(/_/g, ' ')}
                             </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                        {result.rows.slice(0, 5).map((row, rowIndex) => (
+                        {result.rows.map((row, rowIndex) => (
                           <tr
                             key={rowIndex}
                             className={rowIndex % 2 === 0 ? 'bg-white dark:bg-gray-800' : 'bg-gray-50 dark:bg-gray-700/50'}
@@ -278,10 +300,10 @@ export default function SQLViewer({ sqlFileUrl, title }: SQLViewerProps) {
                             {row.map((cell, cellIndex) => (
                               <td
                                 key={cellIndex}
-                                className="px-3 py-2 text-xs text-gray-700 dark:text-gray-300"
+                                className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300"
                               >
                                 {typeof cell === 'number' ? cell.toLocaleString('es-ES', {
-                                  minimumFractionDigits: 2,
+                                  minimumFractionDigits: cellIndex === result.columns.length - 1 && (section.exerciseNum === '4.2' || section.exerciseNum === '4.3') ? 2 : 2,
                                   maximumFractionDigits: 2,
                                 }) : cell}
                               </td>
@@ -290,19 +312,14 @@ export default function SQLViewer({ sqlFileUrl, title }: SQLViewerProps) {
                         ))}
                       </tbody>
                     </table>
-                    {result.rows.length > 5 && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
-                        ... y {result.rows.length - 5} filas más
-                      </p>
-                    )}
                   </div>
 
                   {result.insights && result.insights.length > 0 && (
-                    <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded border-l-2 border-blue-600">
-                      <h5 className="text-xs font-semibold text-blue-800 dark:text-blue-300 mb-1">
-                        Conclusiones:
+                    <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded border-l-2 border-blue-600">
+                      <h5 className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2">
+                        Conclusiones del Ejercicio {result.exercise}:
                       </h5>
-                      <ul className="list-disc list-inside space-y-0.5 text-blue-700 dark:text-blue-400 text-xs">
+                      <ul className="list-disc list-inside space-y-1 text-blue-700 dark:text-blue-400 text-sm">
                         {result.insights.map((insight, insightIndex) => (
                           <li key={insightIndex}>{insight}</li>
                         ))}

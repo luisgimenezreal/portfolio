@@ -52,6 +52,7 @@ export interface Project {
   category: 'data-science' | 'analytics' | 'machine-learning' | 'visualization' | 'other';
   notebookId?: string; // ID del notebook relacionado para enlace directo
   sqlFileUrl?: string; // URL del archivo SQL para proyectos de bases de datos
+  notebookIds?: string[]; // IDs de múltiples notebooks relacionados
 }
 
 export interface JupyterNotebook {

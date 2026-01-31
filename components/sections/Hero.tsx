@@ -94,19 +94,6 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="absolute bottom-4 left-1/2 transform -translate-x-1/2 opacity-50 hover:opacity-100 transition-opacity"
-        >
-          <a
-            href="#about"
-            className="flex flex-col items-center text-gray-500 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <ArrowDown className="animate-bounce" size={20} />
-          </a>
-        </motion.div>
       </div>
     </section>
   );
