@@ -4,6 +4,16 @@ import { motion } from 'framer-motion';
 import { Calendar, MapPin, Briefcase } from 'lucide-react';
 import { experiences } from '@/data/experience';
 
+function formatMonthYear(isoMonth: string) {
+  const [year, month] = isoMonth.split('-').map(Number);
+  const formatted = new Date(year, month - 1, 1).toLocaleDateString('es-ES', {
+    month: 'short',
+    year: 'numeric',
+  });
+  const cleaned = formatted.replace('.', '');
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
 export default function Experience() {
   return (
     <section
@@ -45,17 +55,8 @@ export default function Experience() {
                     <div className="flex items-center text-gray-600 dark:text-gray-400 mb-1">
                       <Calendar size={16} className="mr-2" />
                       <span>
-                        {new Date(exp.startDate).toLocaleDateString('es-ES', {
-                          month: 'short',
-                          year: 'numeric',
-                        })}{' '}
-                        -{' '}
-                        {exp.current
-                          ? 'Actual'
-                          : new Date(exp.endDate!).toLocaleDateString('es-ES', {
-                              month: 'short',
-                              year: 'numeric',
-                            })}
+                        {formatMonthYear(exp.startDate)} -{' '}
+                        {exp.current ? 'Hoy' : formatMonthYear(exp.endDate!)}
                       </span>
                     </div>
                     <div className="flex items-center text-gray-600 dark:text-gray-400">
@@ -71,16 +72,49 @@ export default function Experience() {
                   ))}
                 </ul>
 
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {exp.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                {exp.project && (
+                  <div className="rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-100 dark:border-teal-900 p-5 mb-4">
+                    <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                      {exp.project.title}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                      {exp.project.steps.map((step, stepIndex) => (
+                        <div key={step} className="flex items-center gap-2">
+                          {stepIndex > 0 && (
+                            <span className="text-gray-400 dark:text-gray-500" aria-hidden="true">
+                              →
+                            </span>
+                          )}
+                          <span
+                            className={`px-4 py-2 bg-white dark:bg-gray-800 rounded-lg text-sm text-gray-800 dark:text-gray-200 shadow-sm border border-gray-100 dark:border-gray-700 text-center ${
+                              stepIndex === exp.project!.steps.length - 1
+                                ? 'font-medium max-w-[9rem] leading-tight'
+                                : ''
+                            }`}
+                          >
+                            {step}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-gray-700 dark:text-gray-300">
+                      {exp.project.description}
+                    </p>
+                  </div>
+                )}
+
+                {exp.technologies.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {exp.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-sm font-medium"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </motion.div>
             ))}
           </div>

@@ -2,18 +2,36 @@ import { Experience } from '@/lib/types';
 
 export const experiences: Experience[] = [
   {
+    id: '0',
+    company: 'Open-ROOM',
+    position: 'Asistente de Revenue Manager (consultora hotelera)',
+    location: 'España',
+    startDate: '2026-04',
+    current: true,
+    description: [
+      'Yield management: apoyo directo al Revenue Manager en la gestión de tarifas y disponibilidad.',
+      'Trabajo diario con channel manager, extranets de agencias y back office propio.'
+    ],
+    technologies: [],
+    project: {
+      title: 'Proyecto: análisis automatizado de opiniones de huéspedes',
+      steps: ['CSV de reseñas', 'Periodo a elegir', 'Informe de mejoras'],
+      description:
+        'Automatiza un proceso que antes era manual y convierte las opiniones de los clientes en información para decidir.'
+    }
+  },
+  {
     id: '1',
     company: 'Tragsatec',
     position: 'Técnico',
     location: 'España',
     startDate: '2025-11',
-    current: true,
+    endDate: '2026-04',
+    current: false,
     description: [
-      'Desarrollo de funciones técnicas especializadas',
-      'Análisis y procesamiento de información',
-      'Colaboración en proyectos técnicos'
+      'Evaluación de documentación y expedientes de ayudas COVID, con informes de requerimiento o reintegro.'
     ],
-    technologies: ['Python', 'SQL', 'Análisis de Datos']
+    technologies: []
   },
   {
     id: '2',

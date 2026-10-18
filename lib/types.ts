@@ -11,6 +11,12 @@ export interface PersonalInfo {
   summary: string;
 }
 
+export interface ExperienceProject {
+  title: string;
+  steps: string[];
+  description: string;
+}
+
 export interface Experience {
   id: string;
   company: string;
@@ -21,6 +27,7 @@ export interface Experience {
   current: boolean;
   description: string[];
   technologies: string[];
+  project?: ExperienceProject;
 }
 
 export interface Education {
